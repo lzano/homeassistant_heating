@@ -1,0 +1,154 @@
+set_schedule:
+  name: Set Daily Schedule
+  description: Set the daily repeating time slots for a managed valve or thermostat.
+  fields:
+    entity_id:
+      name: Climate Entity
+      description: The managed Netatmo climate entity ID.
+      required: true
+      selector:
+        entity:
+          domain: climate
+    slots:
+      name: Time Slots
+      description: List of {time: "HH:MM", temperature: float} objects.
+      required: true
+      example: '[{"time": "07:00", "temperature": 21.0}, {"time": "22:00", "temperature": 17.0}]'
+
+set_override:
+  name: Set Timed Override
+  description: Override the schedule for a fixed duration, starting now or after a delay. Omitted fields use the valve's configured defaults.
+  fields:
+    entity_id:
+      name: Climate Entity
+      description: The managed Netatmo climate entity ID.
+      required: true
+      selector:
+        entity:
+          domain: climate
+    temperature:
+      name: Target Temperature
+      description: Override target temperature in °C.
+      required: false
+      selector:
+        number:
+          min: 5
+          max: 30
+          step: 0.5
+          unit_of_measurement: "°C"
+    duration_minutes:
+      name: Duration (minutes)
+      description: How long the override stays active.
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 1440
+          step: 5
+          unit_of_measurement: min
+    delay_minutes:
+      name: Delay (minutes)
+      description: Delay before the override starts (0 = start immediately).
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 1440
+          step: 5
+          unit_of_measurement: min
+
+cancel_override:
+  name: Cancel Override
+  description: Cancel any active or pending override for a valve/thermostat.
+  fields:
+    entity_id:
+      name: Climate Entity
+      required: true
+      selector:
+        entity:
+          domain: climate
+
+reconcile_now:
+  name: Reconcile Now
+  description: Force immediate reconciliation between Home Assistant and Netatmo cloud.
+  fields:
+    entity_id:
+      name: Climate Entity (optional)
+      description: Specific climate entity to reconcile, or omit for all managed entities.
+      required: false
+      selector:
+        entity:
+          domain: climate
+
+set_enabled:
+  name: Enable or Disable Scheduler
+  description: Enable or disable scheduling and reconciliation for a valve/thermostat.
+  fields:
+    entity_id:
+      name: Climate Entity
+      required: true
+      selector:
+        entity:
+          domain: climate
+    enabled:
+      name: Enabled
+      required: true
+      selector:
+        boolean: {}
+
+set_external_sensor:
+  name: Set External Temperature Sensor
+  description: Bind an external room temperature sensor to a valve for offset compensation.
+  fields:
+    entity_id:
+      name: Climate Entity
+      required: true
+      selector:
+        entity:
+          domain: climate
+    external_sensor_id:
+      name: External Temperature Sensor
+      description: Temperature sensor entity ID, or omit/null to clear.
+      required: false
+      selector:
+        entity:
+          domain: sensor
+          device_class: temperature
+
+set_valve_defaults:
+  name: Set Valve Default Override
+  description: Configure default override temperature, duration, and delay for a valve.
+  fields:
+    entity_id:
+      name: Climate Entity
+      required: true
+      selector:
+        entity:
+          domain: climate
+    default_override_temp:
+      name: Default Override Temperature
+      required: false
+      selector:
+        number:
+          min: 5
+          max: 30
+          step: 0.5
+          unit_of_measurement: "°C"
+    default_override_duration:
+      name: Default Override Duration (minutes)
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 1440
+          step: 5
+          unit_of_measurement: min
+    default_override_delay:
+      name: Default Override Delay (minutes)
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 1440
+          step: 5
+          unit_of_measurement: min

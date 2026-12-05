@@ -1,0 +1,61 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configure Netatmo Scheduler",
+        "description": "Select the Netatmo climate entities (valves/thermostats) to manage and configure reconciliation timings.",
+        "data": {
+          "entities": "Managed Climate Entities",
+          "reconcile_interval": "Reconcile Interval (seconds)",
+          "grace_window": "Post-Command Grace Window (seconds)",
+          "default_override_duration": "Default Override Duration (minutes)"
+        }
+      }
+    },
+    "error": {
+      "no_entities_selected": "Select at least one climate entity."
+    },
+    "abort": {
+      "single_instance_allowed": "Only a single Netatmo Scheduler instance is allowed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Netatmo Scheduler Options",
+        "menu_options": {
+          "global_settings": "Global Settings & Managed Entities",
+          "select_valve": "Per-Valve External Sensor & Override Defaults"
+        }
+      },
+      "global_settings": {
+        "title": "Global Settings & Managed Entities",
+        "data": {
+          "entities": "Managed Climate Entities",
+          "reconcile_interval": "Reconcile Interval (seconds)",
+          "grace_window": "Post-Command Grace Window (seconds)",
+          "default_override_duration": "Default Override Duration (minutes)"
+        }
+      },
+      "select_valve": {
+        "title": "Select Valve or Thermostat",
+        "data": {
+          "valve_entity_id": "Valve / Thermostat"
+        }
+      },
+      "valve_settings": {
+        "title": "Valve Settings: {valve}",
+        "description": "Optionally bind an external room temperature sensor and set default override parameters for this valve.",
+        "data": {
+          "external_sensor_id": "External Room Temperature Sensor (optional)",
+          "default_override_temp": "Default Override Temperature (°C)",
+          "default_override_duration": "Default Override Duration (minutes)",
+          "default_override_delay": "Default Override Delay (minutes)"
+        }
+      }
+    },
+    "error": {
+      "no_entities_selected": "Select at least one climate entity."
+    }
+  }
+}
