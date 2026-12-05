@@ -16,6 +16,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CARD_JS_FILENAME,
     CARD_RESOURCE_URL,
     CONF_ENTITIES,
     CONF_GRACE_WINDOW,
@@ -58,17 +59,30 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
     except ImportError:
         hass.http.register_static_path(STATIC_URL_PATH, str(frontend_dir), cache_headers=False)
 
-    # Auto-register Lovelace resource in storage mode
+    # Auto-register or update Lovelace resource in storage mode for cache-busting
     lovelace_data = hass.data.get("lovelace")
     resources = getattr(lovelace_data, "resources", None) if lovelace_data else None
     if resources is not None and hasattr(resources, "async_items"):
         try:
+            base_path = f"{STATIC_URL_PATH}/{CARD_JS_FILENAME}"
             existing = [
-                item for item in resources.async_items() if item.get("url") == CARD_RESOURCE_URL
+                item
+                for item in resources.async_items()
+                if str(item.get("url", "")).split("?", 1)[0] == base_path
             ]
             if not existing and hasattr(resources, "async_create_item"):
                 await resources.async_create_item(
                     {"res_type": "module", "url": CARD_RESOURCE_URL}
+                )
+            elif (
+                existing
+                and existing[0].get("url") != CARD_RESOURCE_URL
+                and hasattr(resources, "async_update_item")
+                and "id" in existing[0]
+            ):
+                await resources.async_update_item(
+                    existing[0]["id"],
+                    {"res_type": "module", "url": CARD_RESOURCE_URL},
                 )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Could not auto-register Lovelace resource: %s", err)
