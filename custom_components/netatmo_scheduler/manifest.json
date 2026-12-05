@@ -1,15 +1,11 @@
 {
   "domain": "netatmo_scheduler",
   "name": "Netatmo Scheduler",
-  "codeowners": [
-    "@lucazanolin"
-  ],
+  "codeowners": ["@lucazanolin"],
   "config_flow": true,
-  "dependencies": [
-    "http",
-    "lovelace"
-  ],
+  "dependencies": ["http", "lovelace"],
   "documentation": "https://github.com/lucazanolin/netatmo_scheduler",
   "iot_class": "calculated",
   "requirements": [],
+  "version": "0.4.0"
 }
