@@ -111,15 +111,14 @@ class NetatmoSchedulerConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> NetatmoSchedulerOptionsFlow:
         """Return the options flow."""
-        return NetatmoSchedulerOptionsFlow(config_entry)
+        return NetatmoSchedulerOptionsFlow()
 
 
 class NetatmoSchedulerOptionsFlow(config_entries.OptionsFlow):
     """Handle options flow for Netatmo Scheduler."""
 
-    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+    def __init__(self) -> None:
         """Initialize options flow."""
-        self.config_entry = config_entry
         self._selected_valve: str | None = None
 
     async def async_step_init(

@@ -283,7 +283,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     _register_services(hass, store, reconciler)
 
-    await hass.config_entries.async_forward_entry_set_ups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await reconciler.async_start()
 
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))

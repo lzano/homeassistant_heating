@@ -11,7 +11,7 @@ set_schedule:
           domain: climate
     slots:
       name: Time Slots
-      description: List of {time: "HH:MM", temperature: float} objects.
+      description: 'List of {time: "HH:MM", temperature: float} objects.'
       required: true
       example: '[{"time": "07:00", "temperature": 21.0}, {"time": "22:00", "temperature": 17.0}]'
 
