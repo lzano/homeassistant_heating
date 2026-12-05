@@ -20,10 +20,15 @@ Add this repository as a custom repository (Integration) in HACS, install **Neta
 
 ## Lovelace Card Configuration
 
-The card is automatically registered at `/netatmo_scheduler_static/netatmo-scheduler-card.js`.
+Both cards are automatically registered at `/netatmo_scheduler_static/netatmo-scheduler-card.js`:
 
-```yaml
-type: custom:netatmo-scheduler-card
-entity: climate.living_room_valve
-show_schedule: true # Set to false for a compact override-only card
-```
+1. **Netatmo Valve Card** (`custom:netatmo-scheduler-card`): Shows Current & Target temperatures (tap Target for the override pop-up), clickable Override banner (tap to confirm cancel), and 1-tap Quick Boost + defaults configuration (`⚙`).
+   ```yaml
+   type: custom:netatmo-scheduler-card
+   entity: climate.living_room_valve
+   ```
+2. **Netatmo Schedule Card** (`custom:netatmo-scheduler-schedule-card`): Dedicated two-color 24h timeline (`< 14°C` blue, `≥ 14°C` orange) and daily slot editor.
+   ```yaml
+   type: custom:netatmo-scheduler-schedule-card
+   entity: climate.living_room_valve
+   ```
