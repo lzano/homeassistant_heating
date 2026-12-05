@@ -12,4 +12,5 @@
   "documentation": "https://github.com/lucazanolin/netatmo_scheduler",
   "iot_class": "calculated",
   "requirements": [],
+  "version": "0.4.1"
 }
