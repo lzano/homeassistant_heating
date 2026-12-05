@@ -116,6 +116,10 @@ class NetatmoSchedulerStatusSensor(SensorEntity):
                 "duration_minutes": cfg.default_override_duration,
                 "delay_minutes": cfg.default_override_delay,
             },
+            "away_mode": {
+                "enabled": self._store.away_enabled,
+                "temperature": self._store.away_temperature,
+            },
             "slots": [s.to_dict() for s in cfg.slots],
             "override": override_info,
         }

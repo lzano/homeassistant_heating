@@ -9,6 +9,7 @@ import re
 from .const import (
     MAX_TEMP,
     MIN_TEMP,
+    MODE_AWAY,
     MODE_DISABLED,
     MODE_OVERRIDE,
     MODE_PENDING_OVERRIDE,
@@ -147,12 +148,21 @@ def evaluate_entity_state(
     override: OverrideSpec | None,
     enabled: bool,
     now_local: datetime,
+    away_enabled: bool = False,
+    away_temperature: float | None = None,
 ) -> ExpectedState:
     """Evaluate expected mode, target temperature, and next transition time."""
     if not enabled:
         return ExpectedState(
             mode=MODE_DISABLED,
             target_temperature=None,
+            next_change_at=None,
+        )
+
+    if away_enabled and away_temperature is not None:
+        return ExpectedState(
+            mode=MODE_AWAY,
+            target_temperature=clamp_temp(away_temperature),
             next_change_at=None,
         )
 

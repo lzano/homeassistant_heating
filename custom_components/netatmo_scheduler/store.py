@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
 from .const import (
+    DEFAULT_AWAY_TEMP,
     DEFAULT_OVERRIDE_DELAY,
     DEFAULT_OVERRIDE_DURATION,
     DEFAULT_OVERRIDE_TEMP,
@@ -78,10 +79,16 @@ class SchedulerStore:
         self._hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self._valves: dict[str, ValveConfig] = {}
+        self.away_enabled: bool = False
+        self.away_temperature: float = DEFAULT_AWAY_TEMP
 
     async def async_load(self, managed_entities: list[str]) -> None:
         """Load persisted data and ensure all managed entities have an entry."""
         data = await self._store.async_load() or {}
+        self.away_enabled = bool(data.get("away_enabled", False))
+        self.away_temperature = clamp_temp(
+            float(data.get("away_temperature", DEFAULT_AWAY_TEMP))
+        )
         raw_valves = data.get("valves", {})
         self._valves = {}
         for entity_id, item in raw_valves.items():
@@ -102,9 +109,11 @@ class SchedulerStore:
     async def async_save(self) -> None:
         """Persist current state to disk."""
         payload = {
+            "away_enabled": self.away_enabled,
+            "away_temperature": self.away_temperature,
             "valves": {
                 entity_id: cfg.to_dict() for entity_id, cfg in self._valves.items()
-            }
+            },
         }
         await self._store.async_save(payload)
 

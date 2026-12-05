@@ -32,3 +32,8 @@ Both cards are automatically registered at `/netatmo_scheduler_static/netatmo-sc
    type: custom:netatmo-scheduler-schedule-card
    entity: climate.living_room_valve
    ```
+3. **Netatmo Away Mode Card** (`custom:netatmo-scheduler-away-card`): Global "I am away" toggle (default 13.0°C) that overrides all enabled valves, clears active/pending overrides, and greys out target controls on Valve Cards.
+   ```yaml
+   type: custom:netatmo-scheduler-away-card
+   title: Away Mode
+   ```

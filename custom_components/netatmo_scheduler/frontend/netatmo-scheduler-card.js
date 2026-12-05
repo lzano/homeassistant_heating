@@ -34,6 +34,16 @@ function findStatusSensor(hass, climateEntityId) {
   return null;
 }
 
+function findAnyStatusSensor(hass) {
+  if (!hass) return null;
+  for (const [eid, st] of Object.entries(hass.states)) {
+    if (eid.startsWith("sensor.") && st.attributes && st.attributes.away_mode) {
+      return st;
+    }
+  }
+  return null;
+}
+
 const SYNC_LABELS = {
   synced: { text: "Synced", cls: "badge-ok" },
   reconciling: { text: "Reconciling", cls: "badge-warn" },
@@ -350,6 +360,8 @@ class NetatmoSchedulerCard extends HTMLElement {
     const enabled = attrs.enabled !== false;
     const syncStatus = attrs.sync_status || "unconfigured";
     const mode = statusSensor?.state || "unconfigured";
+    const awayMode = attrs.away_mode || { enabled: false, temperature: 13.0 };
+    const isAway = Boolean(awayMode.enabled);
     const override = attrs.override || null;
     const defaults = attrs.default_override || {
       temperature: 21.0,
@@ -565,6 +577,22 @@ class NetatmoSchedulerCard extends HTMLElement {
           cursor: pointer;
           flex-shrink: 0;
         }
+        .away-banner {
+          width: 100%;
+          padding: 9px 12px;
+          border-radius: 12px;
+          margin-bottom: 10px;
+          font-size: 0.86rem;
+          font-weight: 600;
+          background: rgba(63, 81, 181, 0.14);
+          color: var(--primary-text-color);
+          box-sizing: border-box;
+        }
+        .greyed-out {
+          opacity: 0.42;
+          filter: grayscale(1);
+          pointer-events: none;
+        }
         ${MODAL_CSS}
       </style>
 
@@ -589,7 +617,9 @@ class NetatmoSchedulerCard extends HTMLElement {
               currentTemp != null ? `${Number(currentTemp).toFixed(1)}°C` : "--"
             }</div>
           </div>
-          <button class="temp-box tappable" id="target-tap" title="Tap to set override">
+          <button class="temp-box tappable ${isAway ? "greyed-out" : ""}" id="target-tap" ${
+      isAway ? "disabled" : ""
+    } title="Tap to set override">
             <div class="temp-label">Target ✎</div>
             <div class="temp-value">${
               targetTemp != null ? `${Number(targetTemp).toFixed(1)}°C` : "--"
@@ -598,15 +628,23 @@ class NetatmoSchedulerCard extends HTMLElement {
           </button>
         </div>
 
-        ${overrideBannerHtml}
+        ${
+          isAway
+            ? `<div class="away-banner">🛡 Away Mode active (${Number(
+                awayMode.temperature
+              ).toFixed(1)}°C)</div>`
+            : overrideBannerHtml
+        }
 
-        <div class="boost-row">
-          <button class="boost-btn" id="quick-boost">
+        <div class="boost-row ${isAway ? "greyed-out" : ""}">
+          <button class="boost-btn" id="quick-boost" ${isAway ? "disabled" : ""}>
             ⚡ Quick Boost: ${Number(defaults.temperature).toFixed(1)}°C • ${
       defaults.duration_minutes
     }m (${delayText.trim()})
           </button>
-          <button class="gear-btn" id="open-defaults" title="Configure default override">⚙</button>
+          <button class="gear-btn" id="open-defaults" ${
+            isAway ? "disabled" : ""
+          } title="Configure default override">⚙</button>
         </div>
       </ha-card>
 
@@ -1118,9 +1156,251 @@ class NetatmoSchedulerCardEditor extends HTMLElement {
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/* Card 3: Global Away Mode Card (Compact 1-row OFF, Expanded ON)             */
+/* -------------------------------------------------------------------------- */
+
+class NetatmoSchedulerAwayCard extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._config = {};
+    this._hass = null;
+  }
+
+  static getConfigElement() {
+    return document.createElement("netatmo-scheduler-away-card-editor");
+  }
+
+  static getStubConfig() {
+    return { title: "Away Mode" };
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+    this._render();
+  }
+
+  set hass(hass) {
+    this._hass = hass;
+    this._render();
+  }
+
+  getCardSize() {
+    const statusSensor = findAnyStatusSensor(this._hass);
+    const isAway = Boolean(statusSensor?.attributes?.away_mode?.enabled);
+    return isAway ? 3 : 1;
+  }
+
+  _callAway(enabled, temperature) {
+    if (!this._hass) return;
+    this._hass.callService(DOMAIN, "set_away_mode", {
+      enabled,
+      temperature,
+    });
+  }
+
+  _render() {
+    if (!this.shadowRoot) return;
+    const statusSensor = findAnyStatusSensor(this._hass);
+    const away = statusSensor?.attributes?.away_mode || {
+      enabled: false,
+      temperature: 13.0,
+    };
+    const isAway = Boolean(away.enabled);
+    const temp = Number(away.temperature ?? 13.0);
+    const title = this._config.title || "Away Mode";
+
+    this.shadowRoot.innerHTML = `
+      <style>
+        :host { display: block; }
+        ha-card {
+          padding: ${isAway ? "16px" : "12px 16px"};
+          transition: background-color 0.25s ease, border-color 0.25s ease;
+          ${
+            isAway
+              ? "background-color: rgba(63, 81, 181, 0.12); border: 1px solid rgba(63, 81, 181, 0.42);"
+              : ""
+          }
+        }
+        .row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .title {
+          font-size: 1.05rem;
+          font-weight: 700;
+          color: var(--primary-text-color);
+        }
+        .right {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+        .temp-pill {
+          font-size: 0.85rem;
+          font-weight: 700;
+          padding: 6px 10px;
+          border-radius: 10px;
+          background: var(--secondary-background-color);
+          color: var(--primary-text-color);
+        }
+        .toggle-btn {
+          min-width: 60px;
+          min-height: 40px;
+          border: none;
+          border-radius: 12px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          cursor: pointer;
+          padding: 0 14px;
+        }
+        .toggle-btn.on {
+          background: var(--primary-color, #3f51b5);
+          color: var(--text-primary-color, #fff);
+        }
+        .toggle-btn.off {
+          background: var(--secondary-background-color);
+          color: var(--secondary-text-color);
+        }
+        .stepper {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: var(--card-background-color, rgba(255,255,255,0.7));
+          border-radius: 14px;
+          padding: 8px;
+          margin: 14px 0 12px;
+        }
+        .step-btn {
+          width: 56px;
+          height: 52px;
+          border: none;
+          border-radius: 12px;
+          background: var(--secondary-background-color);
+          color: var(--primary-text-color);
+          font-size: 1.5rem;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .step-val {
+          font-size: 1.75rem;
+          font-weight: 700;
+          color: var(--primary-text-color);
+        }
+        .status-pill {
+          width: 100%;
+          padding: 10px 12px;
+          border-radius: 12px;
+          background: rgba(63, 81, 181, 0.14);
+          color: var(--primary-text-color);
+          font-size: 0.86rem;
+          font-weight: 600;
+          box-sizing: border-box;
+          text-align: center;
+        }
+      </style>
+
+      <ha-card>
+        <div class="row">
+          <div class="title">🛡 ${title}</div>
+          <div class="right">
+            ${!isAway ? `<span class="temp-pill">${temp.toFixed(1)}°C</span>` : ""}
+            <button class="toggle-btn ${isAway ? "on" : "off"}" id="away-toggle">
+              ${isAway ? "ON" : "OFF"}
+            </button>
+          </div>
+        </div>
+
+        ${
+          isAway
+            ? `
+          <div class="stepper">
+            <button class="step-btn" id="away-minus">−</button>
+            <div class="step-val">${temp.toFixed(1)}°C</div>
+            <button class="step-btn" id="away-plus">+</button>
+          </div>
+          <div class="status-pill">
+            Active — all enabled valves set to ${temp.toFixed(1)}°C
+          </div>
+        `
+            : ""
+        }
+      </ha-card>
+    `;
+
+    this.shadowRoot.getElementById("away-toggle")?.addEventListener("click", () => {
+      this._callAway(!isAway, temp);
+    });
+    this.shadowRoot.getElementById("away-minus")?.addEventListener("click", () => {
+      const next = Math.max(5, Math.round((temp - 0.5) * 10) / 10);
+      this._callAway(true, next);
+    });
+    this.shadowRoot.getElementById("away-plus")?.addEventListener("click", () => {
+      const next = Math.min(30, Math.round((temp + 0.5) * 10) / 10);
+      this._callAway(true, next);
+    });
+  }
+}
+
+class NetatmoSchedulerAwayCardEditor extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this._config = {};
+  }
+
+  setConfig(config) {
+    this._config = { ...config };
+    this._render();
+  }
+
+  _render() {
+    if (!this.shadowRoot) return;
+    this.shadowRoot.innerHTML = `
+      <style>
+        .form { padding: 8px 0; }
+        label { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+        input {
+          min-height: 44px;
+          font-size: 16px;
+          padding: 6px 10px;
+          border-radius: 8px;
+          border: 1px solid var(--divider-color, #ccc);
+          background: var(--card-background-color);
+          color: var(--primary-text-color);
+        }
+      </style>
+      <div class="form">
+        <label>
+          Card Title (optional)
+          <input type="text" id="title" value="${this._config.title || ""}" placeholder="Away Mode" />
+        </label>
+      </div>
+    `;
+    this.shadowRoot.getElementById("title")?.addEventListener("change", (e) => {
+      const val = e.target.value.trim();
+      const next = { ...this._config };
+      if (val) next.title = val;
+      else delete next.title;
+      this.dispatchEvent(
+        new CustomEvent("config-changed", {
+          detail: { config: next },
+          bubbles: true,
+          composed: true,
+        })
+      );
+    });
+  }
+}
+
 customElements.define("netatmo-scheduler-card", NetatmoSchedulerCard);
 customElements.define("netatmo-scheduler-schedule-card", NetatmoSchedulerScheduleCard);
+customElements.define("netatmo-scheduler-away-card", NetatmoSchedulerAwayCard);
 customElements.define("netatmo-scheduler-card-editor", NetatmoSchedulerCardEditor);
+customElements.define("netatmo-scheduler-away-card-editor", NetatmoSchedulerAwayCardEditor);
 
 window.customCards = window.customCards || [];
 window.customCards.push(
@@ -1135,5 +1415,11 @@ window.customCards.push(
     name: "Netatmo Schedule Card",
     description:
       "Two-color 24h timeline (<14°C blue, ≥14°C orange) and mobile-friendly daily schedule editor.",
+  },
+  {
+    type: "netatmo-scheduler-away-card",
+    name: "Netatmo Away Mode Card",
+    description:
+      "Global 'I am away' toggle that overrides all enabled valves to a target temperature.",
   }
 );

@@ -16,6 +16,7 @@ DEFAULT_GRACE_WINDOW = 30  # 30 seconds
 DEFAULT_OVERRIDE_DURATION = 60  # 60 minutes
 DEFAULT_OVERRIDE_TEMP = 21.0
 DEFAULT_OVERRIDE_DELAY = 0
+DEFAULT_AWAY_TEMP = 13.0
 
 MIN_TEMP = 5.0
 MAX_TEMP = 30.0
@@ -37,6 +38,7 @@ SYNC_DISABLED = "disabled"
 MODE_SCHEDULE = "schedule"
 MODE_OVERRIDE = "override"
 MODE_PENDING_OVERRIDE = "pending_override"
+MODE_AWAY = "away"
 MODE_UNCONFIGURED = "unconfigured"
 MODE_DISABLED = "disabled"
 
@@ -48,8 +50,9 @@ SERVICE_RECONCILE_NOW = "reconcile_now"
 SERVICE_SET_ENABLED = "set_enabled"
 SERVICE_SET_EXTERNAL_SENSOR = "set_external_sensor"
 SERVICE_SET_VALVE_DEFAULTS = "set_valve_defaults"
+SERVICE_SET_AWAY_MODE = "set_away_mode"
 
 STATIC_URL_PATH = "/netatmo_scheduler_static"
 CARD_JS_FILENAME = "netatmo-scheduler-card.js"
-CARD_VERSION = "0.2.0"
+CARD_VERSION = "0.3.0"
 CARD_RESOURCE_URL = f"{STATIC_URL_PATH}/{CARD_JS_FILENAME}?v={CARD_VERSION}"

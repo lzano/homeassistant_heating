@@ -28,6 +28,7 @@ from .const import (
     MIN_TEMP,
     SERVICE_CANCEL_OVERRIDE,
     SERVICE_RECONCILE_NOW,
+    SERVICE_SET_AWAY_MODE,
     SERVICE_SET_ENABLED,
     SERVICE_SET_EXTERNAL_SENSOR,
     SERVICE_SET_OVERRIDE,
@@ -179,6 +180,18 @@ def _register_services(
         await store.async_save()
         reconciler._notify(entity_id)  # noqa: SLF001
 
+    async def handle_set_away_mode(call: ServiceCall) -> None:
+        enabled: bool = bool(call.data["enabled"])
+        store.away_enabled = enabled
+        if "temperature" in call.data:
+            store.away_temperature = clamp_temp(float(call.data["temperature"]))
+        if enabled:
+            for cfg in store.get_all_valves().values():
+                cfg.override = None
+        await store.async_save()
+        await reconciler.async_reconcile_all(force=True)
+        reconciler._schedule_next_boundary()  # noqa: SLF001
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_SET_SCHEDULE,
@@ -223,7 +236,8 @@ def _register_services(
     )
     hass.services.async_register(
         DOMAIN,
-        SERVICE_SET_ENABLED,
+        SERVICE_SET_AWAY_MODE,
+    SERVICE_SET_ENABLED,
         handle_set_enabled,
         schema=vol.Schema(
             {
@@ -258,6 +272,19 @@ def _register_services(
                 ),
                 vol.Optional("default_override_delay"): vol.All(
                     vol.Coerce(int), vol.Range(min=0, max=1440)
+                ),
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_AWAY_MODE,
+        handle_set_away_mode,
+        schema=vol.Schema(
+            {
+                vol.Required("enabled"): cv.boolean,
+                vol.Optional("temperature"): vol.All(
+                    vol.Coerce(float), vol.Range(min=MIN_TEMP, max=MAX_TEMP)
                 ),
             }
         ),

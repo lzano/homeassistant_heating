@@ -215,7 +215,14 @@ class NetatmoReconciler:
         earliest: datetime | None = None
         for eid in self.managed_entities:
             cfg = self.store.get_valve(eid)
-            expected = evaluate_entity_state(cfg.slots, cfg.override, cfg.enabled, now_local)
+            expected = evaluate_entity_state(
+            cfg.slots,
+            cfg.override,
+            cfg.enabled,
+            now_local,
+            away_enabled=self.store.away_enabled,
+            away_temperature=self.store.away_temperature,
+        )
             if expected.next_change_at is not None:
                 if earliest is None or expected.next_change_at < earliest:
                     earliest = expected.next_change_at
@@ -266,7 +273,14 @@ class NetatmoReconciler:
         now_local = dt_util.now()
         now_utc = dt_util.utcnow()
 
-        expected = evaluate_entity_state(cfg.slots, cfg.override, cfg.enabled, now_local)
+        expected = evaluate_entity_state(
+            cfg.slots,
+            cfg.override,
+            cfg.enabled,
+            now_local,
+            away_enabled=self.store.away_enabled,
+            away_temperature=self.store.away_temperature,
+        )
         if expected.override_expired and cfg.override is not None:
             cfg.override = None
             await self.store.async_save()

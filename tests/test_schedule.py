@@ -14,6 +14,7 @@ pkg.__path__ = [str(PKG_PATH)]
 sys.modules["netatmo_scheduler"] = pkg
 
 from netatmo_scheduler.const import (  # noqa: E402
+    MODE_AWAY,
     MODE_DISABLED,
     MODE_OVERRIDE,
     MODE_PENDING_OVERRIDE,
@@ -101,6 +102,21 @@ class TestScheduleEvaluation(unittest.TestCase):
         self.assertEqual(res_active.mode, MODE_OVERRIDE)
         self.assertEqual(res_active.target_temperature, 22.5)
         self.assertEqual(res_active.override_remaining_seconds, 10 * 60)
+
+    def test_away_mode_overrides_schedule_and_respects_disabled(self) -> None:
+        """Away mode overrides schedule for enabled valves, leaves disabled valves off."""
+        now = datetime(2026, 12, 5, 10, 0, tzinfo=self.tz)
+        res_away = evaluate_entity_state(
+            self.slots, None, True, now, away_enabled=True, away_temperature=13.0
+        )
+        self.assertEqual(res_away.mode, MODE_AWAY)
+        self.assertEqual(res_away.target_temperature, 13.0)
+
+        res_dis = evaluate_entity_state(
+            self.slots, None, False, now, away_enabled=True, away_temperature=13.0
+        )
+        self.assertEqual(res_dis.mode, MODE_DISABLED)
+        self.assertIsNone(res_dis.target_temperature)
 
     def test_disabled_and_unconfigured(self) -> None:
         """Disabled and unconfigured states return None target."""

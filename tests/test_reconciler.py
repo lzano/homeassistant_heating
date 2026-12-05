@@ -206,6 +206,17 @@ class TestReconciler(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(runtime.sync_status, SYNC_MISMATCH_ERROR)
         self.assertEqual(len(self.hass.services.calls), 0)
 
+    async def test_away_mode_reconciles_to_away_temp(self) -> None:
+        """Global away mode reconciles valve to away_temperature."""
+        self.store.away_enabled = True
+        self.store.away_temperature = 13.0
+        self.hass.states.set(
+            self.entity_id, "heat", {"current_temperature": 19.0, "temperature": 21.0}
+        )
+        await self.reconciler.async_reconcile_entity(self.entity_id)
+        self.assertEqual(len(self.hass.services.calls), 1)
+        self.assertEqual(self.hass.services.calls[0][2]["temperature"], 13.0)
+
     async def test_disabled_valve_sends_no_commands(self) -> None:
         """Disabled valve does not call climate services."""
         cfg = self.store.get_valve(self.entity_id)
