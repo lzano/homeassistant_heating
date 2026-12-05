@@ -236,8 +236,7 @@ def _register_services(
     )
     hass.services.async_register(
         DOMAIN,
-        SERVICE_SET_AWAY_MODE,
-    SERVICE_SET_ENABLED,
+        SERVICE_SET_ENABLED,
         handle_set_enabled,
         schema=vol.Schema(
             {

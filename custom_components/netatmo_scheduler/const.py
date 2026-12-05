@@ -54,5 +54,5 @@ SERVICE_SET_AWAY_MODE = "set_away_mode"
 
 STATIC_URL_PATH = "/netatmo_scheduler_static"
 CARD_JS_FILENAME = "netatmo-scheduler-card.js"
-CARD_VERSION = "0.4.0"
+CARD_VERSION = "0.4.1"
 CARD_RESOURCE_URL = f"{STATIC_URL_PATH}/{CARD_JS_FILENAME}?v={CARD_VERSION}"
